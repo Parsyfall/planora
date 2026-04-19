@@ -9,28 +9,51 @@ const state = {
 
 const elements = {
   title: document.getElementById('title'),
+  subtitle: document.getElementById('subtitle'),
   loginMode: document.getElementById('loginMode'),
   signupMode: document.getElementById('signupMode'),
+  modeSlider: document.getElementById('modeSlider'),
   authForm: document.getElementById('authForm'),
   nameRow: document.getElementById('nameRow'),
   phoneField: document.getElementById('phoneField'),
   roleField: document.getElementById('roleField'),
   submitButton: document.getElementById('submitButton'),
+  submitLabel: document.getElementById('submitLabel'),
   status: document.getElementById('status'),
-  result: document.getElementById('result')
 };
+
+// Password toggle
+const pwToggle = document.getElementById('pwToggle');
+const passwordInput = document.getElementById('password');
+if (pwToggle && passwordInput) {
+  pwToggle.addEventListener('click', () => {
+    const isHidden = passwordInput.type === 'password';
+    passwordInput.type = isHidden ? 'text' : 'password';
+    pwToggle.setAttribute('aria-label', isHidden ? 'Ascunde parola' : 'Arată parola');
+  });
+}
 
 function setMode(mode) {
   state.mode = mode;
   const isSignup = mode === 'signup';
 
-  elements.title.textContent = isSignup ? 'Creează cont' : 'Autentificare';
+  elements.title.textContent = isSignup ? 'Creează cont' : 'Bine ai revenit';
+  elements.subtitle.textContent = isSignup
+    ? 'Completează datele pentru a crea contul tău Planora.'
+    : 'Conectează-te la contul tău Planora.';
+
   elements.loginMode.classList.toggle('active', !isSignup);
   elements.signupMode.classList.toggle('active', isSignup);
+
+  if (elements.modeSlider) {
+    elements.modeSlider.classList.toggle('right', isSignup);
+  }
+
   elements.nameRow.classList.toggle('hidden', !isSignup);
   elements.phoneField.classList.toggle('hidden', !isSignup);
   elements.roleField.classList.toggle('hidden', !isSignup);
-  elements.submitButton.textContent = isSignup ? 'Creează cont' : 'Conectează-te';
+
+  elements.submitLabel.textContent = isSignup ? 'Creează cont' : 'Conectează-te';
 }
 
 function setStatus(message, type = '') {
@@ -47,7 +70,6 @@ function validatePayload(payload) {
   if (!payload.email || !payload.password) {
     return 'Email și parolă sunt obligatorii.';
   }
-
   if (state.mode === 'signup') {
     if (!payload.firstName || !payload.lastName) {
       return 'Prenumele și numele sunt obligatorii la înregistrare.';
@@ -56,7 +78,6 @@ function validatePayload(payload) {
       return 'Parola trebuie să aibă minimum 8 caractere.';
     }
   }
-
   return '';
 }
 
@@ -76,7 +97,7 @@ async function submitAuth(event) {
     : { email: payload.email, password: payload.password };
 
   setStatus('Se trimite cererea...', '');
-  elements.result.textContent = 'Loading...';
+  elements.submitButton.disabled = true;
 
   try {
     const response = await fetch(`${state.apiBaseUrl}${endpoint}`, {
@@ -86,22 +107,25 @@ async function submitAuth(event) {
     });
 
     const data = await response.json().catch(() => ({ message: 'Răspuns invalid de la server.' }));
-    elements.result.textContent = JSON.stringify(data, null, 2);
 
     if (!response.ok) {
       setStatus(data.message || 'Cererea a eșuat.', 'error');
+      elements.submitButton.disabled = false;
       return;
     }
 
     if (data.token) {
       setToken(data.token);
-      setTimeout(() => window.location.href = "/dashboard.html", 2000)
+      setStatus(state.mode === 'signup' ? 'Cont creat! Redirecționare...' : 'Autentificat! Redirecționare...', 'success');
+      setTimeout(() => window.location.href = "/dashboard.html", 1500);
+    } else {
+      setStatus(state.mode === 'signup' ? 'Cont creat cu succes.' : 'Autentificare reușită.', 'success');
+      elements.submitButton.disabled = false;
     }
 
-    setStatus(state.mode === 'signup' ? 'Cont creat cu succes.' : 'Autentificare reușită.', 'success');
   } catch (error) {
-    elements.result.textContent = JSON.stringify({ error: error.message }, null, 2);
-    setStatus('Backend-ul nu răspunde sau CORS nu permite cererea.', 'error');
+    setStatus('Backend-ul nu răspunde. Încearcă din nou.', 'error');
+    elements.submitButton.disabled = false;
   }
 }
 

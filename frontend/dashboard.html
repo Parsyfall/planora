@@ -1,85 +1,273 @@
 <!doctype html>
 <html lang="ro">
-
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Planora Dashboard</title>
+  <title>Planora — Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
   <link rel="stylesheet" href="./dashboard.css" />
-
 </head>
-
 <body>
-  <main class="page">
-    <section class="dashboard-card">
-      <header class="dashboard-header">
-        <h1>Dashboard</h1>
-        <button id="logoutBtn">Logout</button>
+
+  <div class="layout">
+
+    <!-- ── SIDEBAR ───────────────────────────────── -->
+    <aside class="sidebar" id="sidebar">
+
+      <div class="sidebar__header">
+        <div class="sidebar__logo">
+          <div class="logo-icon">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <circle cx="10" cy="10" r="9" stroke="url(#lg)" stroke-width="1.6"/>
+              <path d="M6 10l3 3 5-5" stroke="url(#lg)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <defs>
+                <linearGradient id="lg" x1="0" y1="0" x2="20" y2="20" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#a78bfa"/><stop offset="1" stop-color="#38bdf8"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <span class="logo-name">Planora</span>
+        </div>
+        <button class="sidebar__toggle" id="sidebarToggle" title="Restrânge meniul">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" id="toggleIcon">
+            <path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="sidebar__nav">
+        <button class="nav-item active" data-page="profile" data-label="Profilul meu" onclick="navigateTo('profile')">
+          <svg class="nav-icon" width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <circle cx="9" cy="6" r="3.2" stroke="currentColor" stroke-width="1.4"/>
+            <path d="M2.5 16c0-3.59 2.91-6.5 6.5-6.5s6.5 2.91 6.5 6.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+          <span class="nav-label">Profilul meu</span>
+        </button>
+
+        <button class="nav-item" data-page="invitations" data-label="Invitațiile mele" onclick="navigateTo('invitations')">
+          <svg class="nav-icon" width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <rect x="2" y="4" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.4"/>
+            <path d="M2 7l7 4.5 7-4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+          <span class="nav-label">Invitațiile mele</span>
+          <span class="nav-badge hidden" id="invBadge">0</span>
+        </button>
+
+        <button class="nav-item" data-page="search" data-label="Căutare eveniment" onclick="navigateTo('search')">
+          <svg class="nav-icon" width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.4"/>
+            <path d="M12.5 12.5L16 16" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+          <span class="nav-label">Căutare eveniment</span>
+        </button>
+
+        <button class="nav-item nav-item--upgrade" data-page="become" data-label="Devin-o organizator" onclick="navigateTo('become')">
+          <svg class="nav-icon" width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <path d="M9 2l2.1 5H17l-4.5 3.3 1.7 5.2L9 12.5l-5.2 3 1.7-5.2L1 7h5.9L9 2z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+          </svg>
+          <span class="nav-label">Devin-o organizator</span>
+        </button>
+
+        <div class="nav-divider"></div>
+
+        <button class="nav-item nav-item--danger" id="logoutBtn" data-label="Deconectare">
+          <svg class="nav-icon" width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <path d="M7 2.5H4a1 1 0 00-1 1v11a1 1 0 001 1h3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+            <path d="M12 5.5L15.5 9 12 12.5M15.5 9H7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="nav-label">Deconectare</span>
+        </button>
+      </nav>
+
+      <div class="sidebar__footer">
+        <div class="sidebar__avatar-mini" id="avatarMini">??</div>
+      </div>
+    </aside>
+
+    <!-- ── MAIN ──────────────────────────────────── -->
+    <main class="dash-main" id="dashMain">
+
+      <header class="topbar">
+        <div class="topbar__left">
+          <h1 class="topbar__title" id="pageTitle">Profilul meu</h1>
+          <p class="topbar__sub" id="pageSubtitle">Informațiile contului tău Planora</p>
+        </div>
       </header>
 
-      <section class="user-info">
-        <h2>Profil</h2>
-        <pre id="userData">Loading...</pre>
+      <!-- PAGE: PROFIL -->
+      <section class="page-section active" id="page-profile">
+        <div class="profile-wrap">
+          <div class="profile-hero">
+            <div class="profile-avatar" id="profileAvatar">??</div>
+            <div class="profile-hero__info">
+              <h2 class="profile-hero__name" id="profileName">Se încarcă...</h2>
+              <span class="role-badge" id="roleBadge">Invitat</span>
+            </div>
+          </div>
+          <div class="profile-fields">
+            <div class="profile-field">
+              <span class="profile-field__label">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="4.5" r="2.5" stroke="currentColor" stroke-width="1.2"/><path d="M1.5 13c0-3.04 2.46-5.5 5.5-5.5s5.5 2.46 5.5 5.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+                Nume
+              </span>
+              <span class="profile-field__value" id="fieldLastName">—</span>
+            </div>
+            <div class="profile-field">
+              <span class="profile-field__label">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="4.5" r="2.5" stroke="currentColor" stroke-width="1.2"/><path d="M1.5 13c0-3.04 2.46-5.5 5.5-5.5s5.5 2.46 5.5 5.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+                Prenume
+              </span>
+              <span class="profile-field__value" id="fieldFirstName">—</span>
+            </div>
+            <div class="profile-field">
+              <span class="profile-field__label">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="1" y="2.5" width="12" height="9" rx="1.5" stroke="currentColor" stroke-width="1.2"/><path d="M1 5l6 4 6-4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+                Email
+              </span>
+              <span class="profile-field__value" id="fieldEmail">—</span>
+            </div>
+            <div class="profile-field">
+              <span class="profile-field__label">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="4" y="1" width="6" height="12" rx="1.5" stroke="currentColor" stroke-width="1.2"/><circle cx="7" cy="11" r="0.7" fill="currentColor"/></svg>
+                Telefon
+              </span>
+              <span class="profile-field__value" id="fieldPhone">—</span>
+            </div>
+            <div class="profile-field">
+              <span class="profile-field__label">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.5" stroke="currentColor" stroke-width="1.2"/><path d="M7 4v3l2 2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+                Statut
+              </span>
+              <span class="profile-field__value" id="fieldRole">—</span>
+            </div>
+            <div class="profile-field">
+              <span class="profile-field__label">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="1" y="2" width="12" height="11" rx="2" stroke="currentColor" stroke-width="1.2"/><path d="M4 1v3M10 1v3M1 7h12" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+                Membru din
+              </span>
+              <span class="profile-field__value" id="fieldSince">—</span>
+            </div>
+          </div>
+        </div>
       </section>
 
-      <section class="events">
-        <div class="events-header">
-          <h2>Evenimentele mele</h2>
-          <button id="createEventBtn">+ Creează eveniment</button>
+      <!-- PAGE: INVITAȚII -->
+      <section class="page-section hidden" id="page-invitations">
+        <div class="inv-list" id="invList">
+          <div class="skeleton-card skeleton-card--inv"></div>
+          <div class="skeleton-card skeleton-card--inv"></div>
+          <div class="skeleton-card skeleton-card--inv"></div>
+        </div>
+        <div class="empty-state hidden" id="invEmpty">
+          <div class="empty-icon">
+            <svg width="40" height="40" viewBox="0 0 40 40" fill="none"><rect x="4" y="10" width="32" height="24" rx="3" stroke="currentColor" stroke-width="1.5"/><path d="M4 17l16 10 16-10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </div>
+          <p class="empty-text">Nu ai invitații momentan</p>
+          <p class="empty-hint">Când cineva te invită la un eveniment, vei vedea aici.</p>
         </div>
 
-        <ul id="eventsList">
-          <li>Loading events...</li>
-        </ul>
+        <!-- Invitation detail overlay -->
+        <div class="inv-overlay hidden" id="invOverlay">
+          <div class="inv-panel" id="invPanel">
+            <button class="inv-panel__close" id="invPanelClose">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </button>
+            <div id="invPanelContent"></div>
+          </div>
+        </div>
       </section>
 
-      <section id="eventFormContainer" class="hidden">
-        <h3>Creează eveniment</h3>
+      <!-- PAGE: CĂUTARE -->
+      <section class="page-section hidden" id="page-search">
+        <div class="search-page">
+          <div class="search-tabs">
+            <button class="search-tab active" id="tabName" onclick="switchSearchTab('name')">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="6" cy="6" r="4" stroke="currentColor" stroke-width="1.3"/><path d="M9.5 9.5L13 13" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+              Căutare după nume
+            </button>
+            <button class="search-tab" id="tabRegion" onclick="switchSearchTab('region')">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1C5.34 1 4 2.34 4 4c0 2.5 3 7.5 3 7.5S10 6.5 10 4c0-1.66-1.34-3-3-3z" stroke="currentColor" stroke-width="1.3"/><circle cx="7" cy="4" r="1" fill="currentColor"/></svg>
+              Căutare după regiune
+            </button>
+          </div>
 
-        <form id="eventForm">
-          <label>
-            <span>Titlu</span>
-            <input name="title" required />
-          </label>
+          <!-- By name -->
+          <div class="search-panel active" id="searchPanelName">
+            <div class="searchbar-wrap">
+              <svg class="searchbar-icon" width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.4"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+              <input type="text" class="searchbar-input" id="nameSearchInput" placeholder="Caută un eveniment după nume..." />
+              <button class="searchbar-btn" id="nameSearchBtn">Caută</button>
+            </div>
+            <div class="search-results" id="nameResults"></div>
+          </div>
 
-          <label>
-            <span>Descriere</span>
-            <textarea name="description"></textarea>
-          </label>
-
-          <label>
-            <span>Locație</span>
-            <input name="location" />
-          </label>
-
-          <label>
-            <span>Data</span>
-            <input name="eventDate" type="date" required />
-          </label>
-
-          <label>
-            <span>Ora</span>
-            <input name="eventTime" type="time" required />
-          </label>
-
-          <label>
-            <span>Public</span>
-            <input name="isPublic" type="checkbox" />
-          </label>
-
-          <label>
-            <span>Imagine invitație (URL)</span>
-            <input name="invitationMediaUrl" type="url" />
-          </label>
-
-          <button type="submit">Salvează</button>
-        </form>
+          <!-- By region -->
+          <div class="search-panel hidden" id="searchPanelRegion">
+            <div class="region-form">
+              <div class="region-row">
+                <div class="field">
+                  <span class="field__label">Țară</span>
+                  <input type="text" class="field__input" id="regCountry" placeholder="ex: România" />
+                </div>
+                <div class="field">
+                  <span class="field__label">Județ</span>
+                  <input type="text" class="field__input" id="regCounty" placeholder="ex: Sibiu" />
+                </div>
+              </div>
+              <div class="region-row">
+                <div class="field">
+                  <span class="field__label">Oraș</span>
+                  <input type="text" class="field__input" id="regCity" placeholder="ex: Sibiu" />
+                </div>
+                <div class="field"><!-- spacer --></div>
+              </div>
+              <div class="region-row">
+                <div class="field">
+                  <span class="field__label">De la</span>
+                  <input type="date" class="field__input" id="regFrom" />
+                </div>
+                <div class="field">
+                  <span class="field__label">Până la</span>
+                  <input type="date" class="field__input" id="regTo" />
+                </div>
+              </div>
+              <button class="region-btn" id="regionSearchBtn">
+                <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><circle cx="6.5" cy="6.5" r="4.5" stroke="currentColor" stroke-width="1.4"/><path d="M10 10l3.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                Caută evenimente
+              </button>
+            </div>
+            <div class="search-results" id="regionResults"></div>
+          </div>
+        </div>
       </section>
-    </section>
-  </main>
+
+      <!-- PAGE: DEVIN-O ORGANIZATOR -->
+      <section class="page-section hidden" id="page-become">
+        <div class="become-wrap">
+          <div class="become-card">
+            <div class="become-card__glow"></div>
+            <div class="become-icon">
+              <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                <path d="M14 2.5l2.8 7.5H24l-6 4.5 2.3 7-6.3-4.5-6.3 4.5 2.3-7L4 10h7.2L14 2.5z" stroke="url(#sg)" stroke-width="1.5" stroke-linejoin="round"/>
+                <defs><linearGradient id="sg" x1="4" y1="2" x2="24" y2="26" gradientUnits="userSpaceOnUse"><stop stop-color="#a78bfa"/><stop offset="1" stop-color="#38bdf8"/></linearGradient></defs>
+              </svg>
+            </div>
+            <div class="become-content" id="becomeContent">
+              <p style="color:#8888aa;font-size:0.85rem;">Se încarcă...</p>
+            </div>
+            <button class="become-btn" id="becomeBtn">Solicită upgrade</button>
+            <p class="become-status" id="becomeStatus"></p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
 
   <script type="module" src="./dashboard.js"></script>
 </body>
-
 </html>
