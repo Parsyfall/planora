@@ -3,68 +3,168 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Planora Auth</title>
+    <title>Planora — Organizează evenimente clar și rapid</title>
+    <meta name="description" content="Planora te ajută să creezi evenimente, să trimiți invitații și să urmărești răspunsurile într-o interfață clară, modernă și ușor de folosit." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
-    <main class="page">
-      <section class="auth-card">
-        <div class="badge">Planora</div>
-        <h1 id="title">Autentificare</h1>
-        <p class="subtitle">Interfață unificată pentru login și înregistrare.</p>
-
-        <div class="mode-switch">
-          <button id="loginMode" class="mode-button active" type="button">Log in</button>
-          <button id="signupMode" class="mode-button" type="button">Sign up</button>
-        </div>
-
-        <form id="authForm" class="form">
-          <div id="nameRow" class="row hidden">
-            <label>
-              <span>Prenume</span>
-              <input id="firstName" name="firstName" type="text" autocomplete="given-name" />
-            </label>
-            <label>
-              <span>Nume</span>
-              <input id="lastName" name="lastName" type="text" autocomplete="family-name" />
-            </label>
+    <main class="auth-page">
+      <section class="auth-hero">
+        <div class="auth-hero__inner">
+          <div class="brand-row">
+            <div class="brand-badge">
+              <span class="brand-badge__icon">P</span>
+              <div>
+                <strong>Planora</strong>
+                <small>Platformă modernă pentru organizarea evenimentelor</small>
+              </div>
+            </div>
+            <span class="hero-chip">Invitații, răspunsuri și organizare într-un singur flux</span>
           </div>
 
-          <label>
-            <span>Email</span>
-            <input id="email" name="email" type="email" autocomplete="email" required />
-          </label>
+          <div class="hero-copy">
+            <p class="eyebrow eyebrow--pill">Organizare clară pentru evenimente reale</p>
+            <h1>Planifici simplu.<br /><em>Inviți clar.</em><br />Gestionezi tot.</h1>
+            <p>
+              Creezi evenimente, urmărești răspunsurile și gestionezi invitațiile dintr-un singur loc,
+              într-o interfață curată, rapidă și suficient de serioasă pentru prezentare și utilizare reală.
+            </p>
+          </div>
 
-          <label id="phoneField" class="hidden">
-            <span>Telefon</span>
-            <input id="phone" name="phone" type="tel" autocomplete="tel" />
-          </label>
+          <div class="hero-stats">
+            <article class="metric-card">
+              <span class="metric-card__label">Răspunsuri clare</span>
+              <strong>Vezi imediat cine a acceptat, cine a refuzat și cine este încă în așteptare.</strong>
+            </article>
+            <article class="metric-card">
+              <span class="metric-card__label">Căutare rapidă</span>
+              <strong>Găsești evenimente după nume, oraș, județ sau perioadă, fără interfață încărcată.</strong>
+            </article>
+          </div>
 
-          <label id="roleField" class="hidden">
-            <span>Rol</span>
-            <select id="role" name="role">
-              <option value="USER">Invitat</option>
-              <option value="ORGANIZER">Organizator</option>
-            </select>
-          </label>
+          <div class="benefits-grid">
+            <article class="feature-card">
+              <span class="feature-card__index">01</span>
+              <div>
+                <strong>Invitații centralizate</strong>
+                <p>Nu mai urmărești răspunsurile prin mesaje separate. Totul rămâne într-un flux clar.</p>
+              </div>
+            </article>
+            <article class="feature-card">
+              <span class="feature-card__index">02</span>
+              <div>
+                <strong>Organizare fără haos</strong>
+                <p>Creezi evenimente, verifici participanții și administrezi informația dintr-un singur dashboard.</p>
+              </div>
+            </article>
+            <article class="feature-card">
+              <span class="feature-card__index">03</span>
+              <div>
+                <strong>Pregătit pentru mobil și desktop</strong>
+                <p>Interfața rămâne lizibilă și coerentă atât pe laptop, cât și pe telefon.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
 
-          <label>
-            <span>Parolă</span>
-            <input id="password" name="password" type="password" autocomplete="current-password" required />
-          </label>
+      <section class="auth-shell">
+        <div class="auth-card auth-card--desktop">
+          <div class="auth-card__top">
+            <div>
+              <p class="auth-kicker">Acces cont</p>
+              <h2 id="title" class="auth-title">Bine ai revenit</h2>
+              <p id="subtitle" class="auth-subtitle">Conectează-te pentru a vedea invitațiile și evenimentele tale.</p>
+            </div>
+          </div>
 
-          <button id="submitButton" class="submit" type="submit">Conectează-te</button>
-        </form>
+          <div class="mode-switch" role="tablist" aria-label="Mod autentificare">
+            <button id="loginMode" class="mode-button active" type="button">Autentificare</button>
+            <button id="signupMode" class="mode-button" type="button">Cont nou</button>
+            <div id="modeSlider" class="mode-switch__slider"></div>
+          </div>
 
-        <div id="status" class="status" aria-live="polite"></div>
+          <div class="auth-card__body">
+            <form id="authForm" class="auth-form" novalidate>
+              <div id="nameRow" class="row hidden">
+                <label class="field">
+                  <span class="field__label">Prenume</span>
+                  <input id="firstName" class="field__input" type="text" name="firstName" placeholder="Andrei" autocomplete="given-name" />
+                </label>
+                <label class="field">
+                  <span class="field__label">Nume</span>
+                  <input id="lastName" class="field__input" type="text" name="lastName" placeholder="Popescu" autocomplete="family-name" />
+                </label>
+              </div>
 
-        <section class="result-panel">
-          <h2>Răspuns API</h2>
-          <pre id="result">Aici va apărea răspunsul backend-ului.</pre>
-        </section>
+              <label class="field">
+                <span class="field__label">Email</span>
+                <input id="email" class="field__input" type="email" name="email" placeholder="nume@email.ro" autocomplete="email" required />
+              </label>
+
+              <label id="phoneField" class="field hidden">
+                <span class="field__label">Telefon</span>
+                <input id="phone" class="field__input" type="tel" name="phone" placeholder="07xx xxx xxx" autocomplete="tel" />
+              </label>
+
+              <div id="roleField" class="field hidden">
+                <span class="field__label">Tip cont</span>
+                <div class="role-selector">
+                  <label class="role-option">
+                    <input class="role-option__radio" type="radio" name="role" value="USER" checked />
+                    <span class="role-option__card">
+                      <span class="role-option__icon">👤</span>
+                      <span>
+                        <span class="role-option__name">Invitat</span>
+                        <span class="role-option__desc">Primești și răspunzi la invitații.</span>
+                      </span>
+                    </span>
+                  </label>
+                  <label class="role-option">
+                    <input class="role-option__radio" type="radio" name="role" value="ORGANIZER" />
+                    <span class="role-option__card">
+                      <span class="role-option__icon">★</span>
+                      <span>
+                        <span class="role-option__name">Organizator</span>
+                        <span class="role-option__desc">Creezi evenimente și administrezi participanți.</span>
+                      </span>
+                    </span>
+                  </label>
+                </div>
+              </div>
+
+              <label class="field field--password">
+                <span class="field__label">Parolă</span>
+                <div class="field__control">
+                  <input id="password" class="field__input field__input--icon" type="password" name="password" placeholder="Introdu parola" autocomplete="current-password" required />
+                  <button class="field__toggle" id="pwToggle" type="button" aria-label="Arată parola">Arată</button>
+                </div>
+                <small id="passwordHint" class="field__hint">Introdu parola asociată contului tău.</small>
+              </label>
+
+              <button id="submitButton" class="submit-button" type="submit"><span id="submitLabel">Conectează-te</span></button>
+              <div id="status" class="status status--neutral"></div>
+            </form>
+
+          </div>
+        </div>
       </section>
     </main>
 
     <script type="module" src="./app.js"></script>
+    <script>
+      const pwToggle = document.getElementById('pwToggle');
+      const passwordInput = document.getElementById('password');
+      if (pwToggle && passwordInput) {
+        pwToggle.addEventListener('click', () => {
+          const visible = passwordInput.type === 'text';
+          passwordInput.type = visible ? 'password' : 'text';
+          pwToggle.textContent = visible ? 'Arată' : 'Ascunde';
+        });
+      }
+    </script>
   </body>
 </html>

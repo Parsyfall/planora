@@ -1,85 +1,311 @@
 <!doctype html>
 <html lang="ro">
-
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Planora Dashboard</title>
-  <link rel="stylesheet" href="./styles.css" />
-  <link rel="stylesheet" href="./dashboard.css" />
-
-</head>
-
-<body>
-  <main class="page">
-    <section class="dashboard-card">
-      <header class="dashboard-header">
-        <h1>Dashboard</h1>
-        <button id="logoutBtn">Logout</button>
-      </header>
-
-      <section class="user-info">
-        <h2>Profil</h2>
-        <pre id="userData">Loading...</pre>
-      </section>
-
-      <section class="events">
-        <div class="events-header">
-          <h2>Evenimentele mele</h2>
-          <button id="createEventBtn">+ Creează eveniment</button>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Planora — Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./dashboard.css" />
+  </head>
+  <body class="dashboard-body">
+    <div class="dashboard-shell">
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar__head">
+          <div class="sidebar__brand">
+            <div class="sidebar__brand-mark">P</div>
+            <div>
+              <strong>Planora</strong>
+              <small id="sidebarRole">Invitat</small>
+            </div>
+          </div>
         </div>
 
-        <ul id="eventsList">
-          <li>Loading events...</li>
-        </ul>
-      </section>
+        <div class="sidebar__profile">
+          <div class="avatar" id="sidebarAvatar">PL</div>
+          <div class="sidebar__profile-copy">
+            <div class="sidebar__name" id="sidebarName">Se încarcă...</div>
+            <div class="sidebar__mail" id="sidebarEmail">—</div>
+          </div>
+        </div>
 
-      <section id="eventFormContainer" class="hidden">
-        <h3>Creează eveniment</h3>
+        <nav class="sidebar__nav" aria-label="Navigare dashboard">
+          <button class="nav-link active" data-page="overview" type="button">
+            <span>Panou principal</span>
+          </button>
+          <button class="nav-link" data-page="invitations" type="button">
+            <span>Invitațiile mele</span>
+            <span id="invitationBadge" class="nav-pill hidden">0</span>
+          </button>
+          <button class="nav-link" data-page="search" type="button">
+            <span>Caută evenimente</span>
+          </button>
+          <button class="nav-link" data-page="organizer" type="button" id="organizerNavBtn">
+            <span>Panou organizator</span>
+          </button>
+          <button class="nav-link" data-page="upgrade" type="button" id="upgradeNavBtn">
+            <span>Devino organizator</span>
+          </button>
+        </nav>
 
-        <form id="eventForm">
-          <label>
-            <span>Titlu</span>
-            <input name="title" required />
-          </label>
+        <div class="sidebar__footer">
+          <button class="ghost-button full-width" id="logoutBtn" type="button">Deconectare</button>
+        </div>
+      </aside>
 
-          <label>
-            <span>Descriere</span>
-            <textarea name="description"></textarea>
-          </label>
+      <div class="mobile-backdrop hidden" id="mobileBackdrop"></div>
 
-          <label>
-            <span>Locație</span>
-            <input name="location" />
-          </label>
+      <main class="dashboard-main">
+        <header class="topbar">
+          <div class="topbar__left">
+            <button class="icon-button mobile-only" id="openSidebarBtn" type="button" aria-label="Deschide meniul">☰</button>
+            <div>
+              <p class="eyebrow">Dashboard</p>
+              <h1 id="pageTitle">Panou principal</h1>
+            </div>
+          </div>
 
-          <label>
-            <span>Data</span>
-            <input name="eventDate" type="date" required />
-          </label>
+          <div class="topbar__right">
+            <span class="chip" id="roleChip">Invitat</span>
+          </div>
+        </header>
 
-          <label>
-            <span>Ora</span>
-            <input name="eventTime" type="time" required />
-          </label>
+        <section class="page active" id="page-overview">
+          <div class="overview-stack">
+            <article class="hero-panel">
+              <div class="hero-panel__main">
+                <div class="avatar avatar--large" id="heroAvatar">PL</div>
+                <div>
+                  <p class="eyebrow">Cont activ</p>
+                  <h2 id="heroName">Se încarcă...</h2>
+                  <p id="heroMeta" class="muted">—</p>
+                </div>
+              </div>
+              <div class="hero-panel__aside">
+                <span class="chip">Spațiu personal</span>
+                <p class="muted leading">
+                  Aici vezi profilul, invitațiile și acțiunile disponibile pentru rolul tău curent.
+                </p>
+              </div>
+            </article>
 
-          <label>
-            <span>Public</span>
-            <input name="isPublic" type="checkbox" />
-          </label>
+            <div class="dashboard-grid">
+              <article class="section-card profile-card">
+                <div class="section-card__head">
+                  <div>
+                    <p class="eyebrow">Profil</p>
+                    <h3>Datele contului</h3>
+                  </div>
+                </div>
 
-          <label>
-            <span>Imagine invitație (URL)</span>
-            <input name="invitationMediaUrl" type="url" />
-          </label>
+                <div class="detail-grid">
+                  <div class="detail-item">
+                    <span>Email</span>
+                    <strong id="fieldEmail">—</strong>
+                  </div>
+                  <div class="detail-item">
+                    <span>Telefon</span>
+                    <strong id="fieldPhone">—</strong>
+                  </div>
+                  <div class="detail-item">
+                    <span>Rol</span>
+                    <strong id="fieldRole">—</strong>
+                  </div>
+                  <div class="detail-item">
+                    <span>Membru din</span>
+                    <strong id="fieldSince">—</strong>
+                  </div>
+                </div>
+              </article>
 
-          <button type="submit">Salvează</button>
-        </form>
-      </section>
-    </section>
-  </main>
+              <article class="section-card stats-card">
+                <div class="section-card__head">
+                  <div>
+                    <p class="eyebrow">Statistici rapide</p>
+                    <h3>Rezumatul contului</h3>
+                  </div>
+                </div>
 
-  <script type="module" src="./dashboard.js"></script>
-</body>
+                <div class="stats-grid">
+                  <div class="stat-box stat-box--accent">
+                    <span>Total invitații</span>
+                    <strong id="statTotalInvitations">0</strong>
+                  </div>
+                  <div class="stat-box">
+                    <span>În așteptare</span>
+                    <strong id="statPendingInvitations">0</strong>
+                  </div>
+                  <div class="stat-box">
+                    <span>Acceptate</span>
+                    <strong id="statAcceptedInvitations">0</strong>
+                  </div>
+                  <div class="stat-box">
+                    <span>Evenimente create</span>
+                    <strong id="statOwnEvents">0</strong>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
 
+        <section class="page" id="page-invitations">
+          <article class="section-card">
+            <div class="section-card__head section-card__head--split">
+              <div>
+                <p class="eyebrow">Invitații</p>
+                <h3>Invitațiile mele</h3>
+              </div>
+              <button class="ghost-button" id="refreshInvitationsBtn" type="button">Reîncarcă</button>
+            </div>
+
+            <div class="invitation-list" id="invitationList"></div>
+            <div class="empty-state hidden" id="invitationEmpty">Nu există invitații pentru contul curent.</div>
+          </article>
+        </section>
+
+        <section class="page" id="page-search">
+          <article class="section-card">
+            <div class="section-card__head">
+              <div>
+                <p class="eyebrow">Evenimente publice</p>
+                <h3>Caută după titlu, locație sau dată</h3>
+              </div>
+            </div>
+
+            <form class="search-form" id="searchForm">
+              <label class="field">
+                <span class="field__label">Titlu sau cuvânt cheie</span>
+                <input class="field__input" id="searchTerm" type="text" placeholder="ex: nuntă, conferință, aniversare" />
+              </label>
+
+              <label class="field autocomplete-shell">
+                <span class="field__label">Locație</span>
+                <input class="field__input" id="searchLocation" type="text" placeholder="Începe să scrii locația" autocomplete="off" />
+                <div class="autocomplete-list hidden" id="locationSuggestions"></div>
+              </label>
+
+              <label class="field">
+                <span class="field__label">Data</span>
+                <input class="field__input" id="searchDate" type="date" />
+              </label>
+
+              <button class="primary-button search-submit" type="submit">Caută evenimente</button>
+            </form>
+
+            <div class="search-results" id="searchResults"></div>
+          </article>
+        </section>
+
+        <section class="page" id="page-organizer">
+          <div class="organizer-grid">
+            <article class="section-card">
+              <div class="section-card__head">
+                <div>
+                  <p class="eyebrow">Creare eveniment</p>
+                  <h3>Adaugă un eveniment nou</h3>
+                </div>
+              </div>
+
+              <form id="createEventForm" class="form-stack">
+                <label class="field">
+                  <span class="field__label">Titlu</span>
+                  <input class="field__input" name="title" type="text" placeholder="Titlul evenimentului" required />
+                </label>
+
+                <label class="field">
+                  <span class="field__label">Descriere</span>
+                  <textarea class="field__input field__input--textarea" name="description" placeholder="Descriere scurtă"></textarea>
+                </label>
+
+                <label class="field autocomplete-shell">
+                  <span class="field__label">Locație</span>
+                  <input class="field__input" id="eventLocation" name="location" type="text" placeholder="ex: Alba Iulia, România" autocomplete="off" required />
+                  <div class="autocomplete-list hidden" id="eventLocationSuggestions"></div>
+                </label>
+
+                <div class="form-row">
+                  <label class="field">
+                    <span class="field__label">Data</span>
+                    <input class="field__input" name="eventDate" type="date" required />
+                  </label>
+                  <label class="field">
+                    <span class="field__label">Ora</span>
+                    <input class="field__input" name="eventTime" type="time" required />
+                  </label>
+                </div>
+
+                <label class="checkbox-row">
+                  <input type="checkbox" name="isPublic" />
+                  <span>Eveniment public</span>
+                </label>
+
+                <button class="primary-button" type="submit">Creează evenimentul</button>
+                <p class="status status--neutral" id="eventFormStatus">Completează datele evenimentului.</p>
+              </form>
+            </article>
+
+            <article class="section-card">
+              <div class="section-card__head section-card__head--split">
+                <div>
+                  <p class="eyebrow">Evenimentele mele</p>
+                  <h3>Listă și invitații</h3>
+                </div>
+                <button class="ghost-button" id="refreshEventsBtn" type="button">Actualizează</button>
+              </div>
+
+              <div class="own-events" id="ownEventsList"></div>
+              <div class="empty-state hidden" id="ownEventsEmpty">Nu ai creat încă niciun eveniment.</div>
+
+              <form id="inviteForm" class="invite-form hidden">
+                <input type="hidden" id="inviteEventId" name="eventId" />
+                <div class="section-card__head section-card__head--compact">
+                  <div>
+                    <p class="eyebrow">Trimite invitație</p>
+                    <h4 id="inviteEventTitle">Eveniment selectat</h4>
+                  </div>
+                </div>
+                <label class="field">
+                  <span class="field__label">Email invitat</span>
+                  <input class="field__input" id="inviteEmail" name="email" type="email" placeholder="invitat@email.ro" required />
+                </label>
+                <button class="primary-button" type="submit">Trimite invitația</button>
+                <p class="status status--neutral" id="inviteStatus">Alege un eveniment din listă.</p>
+              </form>
+            </article>
+          </div>
+        </section>
+
+        <section class="page" id="page-upgrade">
+          <article class="section-card upgrade-card">
+            <div class="section-card__head">
+              <div>
+                <p class="eyebrow">Upgrade rol</p>
+                <h3>Devino organizator</h3>
+              </div>
+            </div>
+
+            <p class="muted leading">
+              Dacă ai deja cont de invitat, poți activa rolul de organizator și vei primi acces la creare de
+              evenimente, listarea evenimentelor proprii și trimiterea de invitații direct din dashboard.
+            </p>
+
+            <button class="primary-button" id="becomeOrganizerBtn" type="button">Activează rolul de organizator</button>
+            <p class="status status--neutral" id="upgradeStatus">Rolul curent se verifică automat după autentificare.</p>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <div class="modal hidden" id="invitationModal">
+      <div class="modal__dialog">
+        <button class="icon-button modal__close" id="closeInvitationModal" type="button">✕</button>
+        <div id="invitationModalContent"></div>
+      </div>
+    </div>
+
+    <script type="module" src="./dashboard.js"></script>
+  </body>
 </html>

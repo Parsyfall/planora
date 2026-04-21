@@ -1,37 +1,41 @@
 # Planora
 
-# Requirements
+Planora este o aplicație full-stack pentru evenimente și invitații.
 
-Make sure you have installed:
+## Structură
+- `backend/` – Node.js + Express + MySQL API
+- `frontend/` – interfață statică HTML/CSS/JS
+- `docker/mysql/init/01-planora-schema.sql` – schema bazei de date
+- `docker-compose.yml` – rulare completă cu MySQL, backend, frontend și Adminer
 
-- Node.js (v18+ recommended)
-- Docker + Docker Compose  
-  OR Podman + podman-compose (Linux)
-### How to run
+## Rulare locală în IntelliJ IDEA
+1. Creează baza `planora_db` în MySQL.
+2. Importă schema din `docker/mysql/init/01-planora-schema.sql`.
+3. Verifică fișierul `backend/.env`.
+4. În terminal, în `backend/`, rulează:
+   ```bash
+   npm install
+   npm run dev
+   ```
+5. Deschide frontend-ul prin Docker sau prin orice server static.
 
-# How to Run (Development)
+Backend: `http://localhost:3001/api/health`
+Frontend: `http://localhost:8088`
 
-## 1. Clone repository
-
+## Rulare cu Docker
 ```bash
-git clone git@github.com:Parsyfall/planora.git
-cd planora
-```
-
-## 2. Configure environment variables
-
-Create your local .env file:
-```bash
-cp .env.example .env
-```
-
-## 3. Start application with Docker
-```bash
+docker compose down -v
 docker compose up --build
 ```
 
-This will start:
-- MySQL database
-- Backend API (`http://localhost:3001`)
-- Frontend (`http://localhost:8088`)
-- Adminer (`http://localhost:8080`)
+Servicii:
+- Frontend: `http://localhost:8088`
+- Backend: `http://localhost:3001/api/health`
+- Adminer: `http://localhost:8080`
+
+Login Adminer pentru Docker:
+- System: `MySQL`
+- Server: `mysql`
+- Username: `root`
+- Password: `secret`
+- Database: `planora_db`

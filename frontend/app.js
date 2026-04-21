@@ -1,112 +1,128 @@
-import { redirectIfAuthenticated, setToken } from "./auth.js";
+import { API, setToken, redirectIfAuthenticated, fetchJson } from './auth.js';
 
 redirectIfAuthenticated();
 
-const state = {
-  mode: 'login',
-  apiBaseUrl: `${window.location.origin}/api`
-};
+const state = { mode: 'login' };
 
 const elements = {
-  title: document.getElementById('title'),
+  authForm: document.getElementById('authForm'),
   loginMode: document.getElementById('loginMode'),
   signupMode: document.getElementById('signupMode'),
-  authForm: document.getElementById('authForm'),
+  modeSlider: document.getElementById('modeSlider'),
+  title: document.getElementById('title'),
+  subtitle: document.getElementById('subtitle'),
   nameRow: document.getElementById('nameRow'),
   phoneField: document.getElementById('phoneField'),
   roleField: document.getElementById('roleField'),
+  passwordHint: document.getElementById('passwordHint'),
   submitButton: document.getElementById('submitButton'),
+  submitLabel: document.getElementById('submitLabel'),
   status: document.getElementById('status'),
-  result: document.getElementById('result')
+  firstName: document.getElementById('firstName'),
+  lastName: document.getElementById('lastName'),
+  email: document.getElementById('email'),
+  phone: document.getElementById('phone'),
+  password: document.getElementById('password')
 };
+
+function setStatus(message, type = 'neutral') {
+  if (!elements.status) return;
+  elements.status.textContent = message;
+  elements.status.className = `status status--${type}`;
+}
 
 function setMode(mode) {
   state.mode = mode;
   const isSignup = mode === 'signup';
 
-  elements.title.textContent = isSignup ? 'Creează cont' : 'Autentificare';
-  elements.loginMode.classList.toggle('active', !isSignup);
-  elements.signupMode.classList.toggle('active', isSignup);
-  elements.nameRow.classList.toggle('hidden', !isSignup);
-  elements.phoneField.classList.toggle('hidden', !isSignup);
-  elements.roleField.classList.toggle('hidden', !isSignup);
-  elements.submitButton.textContent = isSignup ? 'Creează cont' : 'Conectează-te';
+  elements.loginMode?.classList.toggle('active', !isSignup);
+  elements.signupMode?.classList.toggle('active', isSignup);
+  elements.modeSlider?.classList.toggle('right', isSignup);
+  elements.nameRow?.classList.toggle('hidden', !isSignup);
+  elements.phoneField?.classList.toggle('hidden', !isSignup);
+  elements.roleField?.classList.toggle('hidden', !isSignup);
+
+  if (elements.title) elements.title.textContent = isSignup ? 'Creează un cont nou' : 'Bine ai revenit';
+  if (elements.subtitle) elements.subtitle.textContent = isSignup
+    ? 'Completează datele și începe să organizezi sau să participi la evenimente.'
+    : 'Autentifică-te pentru a vedea invitațiile și evenimentele tale.';
+  if (elements.submitLabel) elements.submitLabel.textContent = isSignup ? 'Creează cont' : 'Conectează-te';
+  if (elements.passwordHint) elements.passwordHint.textContent = isSignup
+    ? 'Folosește minimum 8 caractere.'
+    : 'Introdu parola asociată contului tău.';
+
+  setStatus(isSignup ? 'Completează toate câmpurile obligatorii.' : 'Introdu emailul și parola.', 'neutral');
 }
 
-function setStatus(message, type = '') {
-  elements.status.textContent = message;
-  elements.status.className = `status ${type}`.trim();
-}
+function collectPayload() {
+  const form = new FormData(elements.authForm);
+  const payload = Object.fromEntries(form.entries());
 
-function readForm() {
-  const formData = new FormData(elements.authForm);
-  return Object.fromEntries(formData.entries());
+  Object.keys(payload).forEach((key) => {
+    if (typeof payload[key] === 'string') {
+      payload[key] = payload[key].trim();
+    }
+  });
+
+  return payload;
 }
 
 function validatePayload(payload) {
-  if (!payload.email || !payload.password) {
-    return 'Email și parolă sunt obligatorii.';
-  }
+  if (!payload.email) return 'Emailul este obligatoriu.';
+  if (!payload.password) return 'Parola este obligatorie.';
 
   if (state.mode === 'signup') {
-    if (!payload.firstName || !payload.lastName) {
-      return 'Prenumele și numele sunt obligatorii la înregistrare.';
-    }
-    if (payload.password.length < 8) {
-      return 'Parola trebuie să aibă minimum 8 caractere.';
-    }
+    if (!payload.firstName) return 'Prenumele este obligatoriu.';
+    if (!payload.lastName) return 'Numele este obligatoriu.';
+    if (payload.password.length < 8) return 'Parola trebuie să aibă cel puțin 8 caractere.';
   }
 
   return '';
 }
 
-async function submitAuth(event) {
+async function handleSubmit(event) {
   event.preventDefault();
-  const payload = readForm();
-  const validationError = validatePayload(payload);
 
-  if (validationError) {
-    setStatus(validationError, 'error');
+  const payload = collectPayload();
+  const error = validatePayload(payload);
+  if (error) {
+    setStatus(error, 'error');
     return;
   }
 
-  const endpoint = state.mode === 'signup' ? '/auth/register' : '/auth/login';
-  const requestBody = state.mode === 'signup'
+  const isSignup = state.mode === 'signup';
+  const endpoint = isSignup ? '/auth/register' : '/auth/login';
+  const body = isSignup
     ? payload
     : { email: payload.email, password: payload.password };
 
-  setStatus('Se trimite cererea...', '');
-  elements.result.textContent = 'Loading...';
+  if (elements.submitButton) elements.submitButton.disabled = true;
+  setStatus(isSignup ? 'Se creează contul...' : 'Se verifică datele...', 'loading');
 
   try {
-    const response = await fetch(`${state.apiBaseUrl}${endpoint}`, {
+    const data = await fetchJson(`${API}${endpoint}`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(requestBody)
+      body: JSON.stringify(body)
     });
 
-    const data = await response.json().catch(() => ({ message: 'Răspuns invalid de la server.' }));
-    elements.result.textContent = JSON.stringify(data, null, 2);
-
-    if (!response.ok) {
-      setStatus(data.message || 'Cererea a eșuat.', 'error');
-      return;
+    const token = data?.token || data?.accessToken;
+    if (!token) {
+      throw new Error('Serverul nu a returnat token-ul de autentificare.');
     }
 
-    if (data.token) {
-      setToken(data.token);
-      setTimeout(() => window.location.href = "/dashboard.html", 2000)
-    }
-
-    setStatus(state.mode === 'signup' ? 'Cont creat cu succes.' : 'Autentificare reușită.', 'success');
-  } catch (error) {
-    elements.result.textContent = JSON.stringify({ error: error.message }, null, 2);
-    setStatus('Backend-ul nu răspunde sau CORS nu permite cererea.', 'error');
+    setToken(token);
+    setStatus(isSignup ? 'Cont creat cu succes. Redirecționare...' : 'Autentificare reușită. Redirecționare...', 'success');
+    window.setTimeout(() => {
+      window.location.href = '/dashboard.html';
+    }, 500);
+  } catch (err) {
+    setStatus(err.message || 'A apărut o eroare neașteptată.', 'error');
+    if (elements.submitButton) elements.submitButton.disabled = false;
   }
 }
 
-elements.loginMode.addEventListener('click', () => setMode('login'));
-elements.signupMode.addEventListener('click', () => setMode('signup'));
-elements.authForm.addEventListener('submit', submitAuth);
+elements.loginMode?.addEventListener('click', () => setMode('login'));
+elements.signupMode?.addEventListener('click', () => setMode('signup'));
+elements.authForm?.addEventListener('submit', handleSubmit);
 
 setMode('login');
