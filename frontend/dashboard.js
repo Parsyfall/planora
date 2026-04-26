@@ -62,7 +62,17 @@ const elements = {
   inviteEmail: $('inviteEmail'),
   inviteStatus: $('inviteStatus'),
   becomeOrganizerBtn: $('becomeOrganizerBtn'),
-  upgradeStatus: $('upgradeStatus')
+  upgradeStatus: $('upgradeStatus'),
+  editProfileBtn: $('editProfileBtn'),
+  cancelEditBtn: $('cancelEditBtn'),
+  profileViewMode: $('profileViewMode'),
+  profileEditForm: $('profileEditForm'),
+  editFirstName: $('editFirstName'),
+  editLastName: $('editLastName'),
+  editPhone: $('editPhone'),
+  editProfileStatus: $('editProfileStatus'),
+  fieldFirstName: $('fieldFirstName'),
+  fieldLastName: $('fieldLastName')
 };
 
 const pageTitles = {
@@ -172,6 +182,8 @@ function renderUser() {
   safeText(elements.fieldPhone, user.phone || '—');
   safeText(elements.fieldRole, role);
   safeText(elements.fieldSince, formatDate(user.created_at));
+  safeText(elements.fieldFirstName, user.first_name || '—');
+  safeText(elements.fieldLastName, user.last_name || '—');
   safeText(elements.sidebarAvatar, initials);
   safeText(elements.heroAvatar, initials);
 
@@ -348,13 +360,15 @@ function renderOwnEvents() {
         </div>
         <div class="own-event-card__actions">
           <span class="chip">${Number(event.is_public) ? 'Public' : 'Privat'}</span>
-          <button class="ghost-button" type="button">Invită</button>
+          <button class="ghost-button btn-invite" type="button">Invită</button>
+          <button class="ghost-button btn-guests" type="button">Invitați</button>
         </div>
       </div>
       ${event.description ? `<div class="own-event-card__meta">${event.description}</div>` : ''}
     `;
 
-    card.querySelector('button')?.addEventListener('click', () => openInviteForm(event));
+    card.querySelector('.btn-invite')?.addEventListener('click', () => openInviteForm(event));
+    card.querySelector('.btn-guests')?.addEventListener('click', () => openGuestsModal(event));
     elements.ownEventsList.appendChild(card);
   });
 }
@@ -554,6 +568,105 @@ function debounce(fn, wait = 300) {
   };
 }
 
+// ─── Edit Profile ─────────────────────────────────
+function openEditProfile() {
+  const user = state.user;
+  if (elements.editFirstName) elements.editFirstName.value = user?.first_name || '';
+  if (elements.editLastName) elements.editLastName.value = user?.last_name || '';
+  if (elements.editPhone) elements.editPhone.value = user?.phone || '';
+  setStatus(elements.editProfileStatus, '', 'neutral');
+  elements.profileViewMode?.classList.add('hidden');
+  elements.profileEditForm?.classList.remove('hidden');
+  elements.editProfileBtn?.classList.add('hidden');
+}
+
+function closeEditProfile() {
+  elements.profileViewMode?.classList.remove('hidden');
+  elements.profileEditForm?.classList.add('hidden');
+  elements.editProfileBtn?.classList.remove('hidden');
+}
+
+async function handleEditProfileSubmit(e) {
+  e.preventDefault();
+  const payload = {
+    firstName: elements.editFirstName?.value.trim(),
+    lastName: elements.editLastName?.value.trim(),
+    phone: elements.editPhone?.value.trim()
+  };
+
+  if (!payload.firstName || !payload.lastName) {
+    setStatus(elements.editProfileStatus, 'Prenumele și numele sunt obligatorii.', 'error');
+    return;
+  }
+
+  setStatus(elements.editProfileStatus, 'Se salvează...', 'loading');
+
+  try {
+    console.log('PATCH payload:', payload);
+    const updated = await fetchJson(`${API}/users/me`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload)
+    });
+    console.log('PATCH response:', updated);
+    state.user = { ...state.user, ...updated };
+    renderUser();
+    closeEditProfile();
+  } catch (error) {
+    setStatus(elements.editProfileStatus, error.message || 'Nu s-a putut salva.', 'error');
+  }
+}
+
+// ─── Guests Modal ──────────────────────────────────
+function openGuestsModal(event) {
+  const modal = elements.invitationModal;
+  const content = elements.invitationModalContent;
+  if (!modal || !content) return;
+
+  content.innerHTML = `
+    <p class="eyebrow">Invitați eveniment</p>
+    <h2 style="margin:0 0 18px; font-size:1.5rem;">${event.title || 'Eveniment'}</h2>
+    <div id="guestsList" style="display:grid; gap:10px;">
+      <div class="empty-state" style="padding:24px;">Se încarcă...</div>
+    </div>
+  `;
+  modal.classList.remove('hidden');
+  loadGuests(event.id);
+}
+
+async function loadGuests(eventId) {
+  const container = $('guestsList');
+  if (!container) return;
+
+  try {
+    const guests = await fetchJson(`${API}/invitations/event/${eventId}`);
+
+    if (!guests || !guests.length) {
+      container.innerHTML = '<div class="empty-state">Niciun invitat pentru acest eveniment.</div>';
+      return;
+    }
+
+    container.innerHTML = '';
+    guests.forEach((g) => {
+      const status = getInvitationStatusMeta(g.status);
+      const name = `${g.first_name || ''} ${g.last_name || ''}`.trim() || 'Utilizator neînregistrat';
+      const email = g.guest_email || '—';
+      const item = document.createElement('div');
+      item.className = 'modal-detail-item';
+      item.style.cssText = 'display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;';
+      item.innerHTML = `
+        <div>
+          <strong style="display:block; margin-bottom:3px;">${name}</strong>
+          <span style="color:var(--muted); font-size:0.82rem;">${email}</span>
+        </div>
+        <span class="chip chip--${status.className}">${status.label}</span>
+      `;
+      container.appendChild(item);
+    });
+  } catch (error) {
+    container.innerHTML = `<div class="empty-state">Nu s-au putut încărca invitații: ${error.message || ''}</div>`;
+  }
+}
+
 function bindEvents() {
   document.querySelectorAll('.nav-link[data-page]').forEach((button) => {
     button.addEventListener('click', () => setPage(button.dataset.page));
@@ -578,6 +691,9 @@ function bindEvents() {
   elements.refreshEventsBtn?.addEventListener('click', loadOwnEvents);
   elements.inviteForm?.addEventListener('submit', handleInviteSubmit);
   elements.becomeOrganizerBtn?.addEventListener('click', handleBecomeOrganizer);
+  elements.editProfileBtn?.addEventListener('click', openEditProfile);
+  elements.cancelEditBtn?.addEventListener('click', closeEditProfile);
+  elements.profileEditForm?.addEventListener('submit', handleEditProfileSubmit);
 
   const debouncedSearchLocations = debounce((value) => fetchLocationSuggestions(value, elements.locationSuggestions, 'search'));
   const debouncedEventLocations = debounce((value) => fetchLocationSuggestions(value, elements.eventLocationSuggestions, 'event'));

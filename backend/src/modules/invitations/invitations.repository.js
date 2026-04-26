@@ -44,7 +44,12 @@ export const listForEmail = async (email) => {
 
 export const listByEventId = async (eventId) => {
   return query(
-    `SELECT * FROM invitations WHERE event_id = :eventId ORDER BY sent_at DESC`,
+    `SELECT i.id, i.guest_email, i.status, i.sent_at, i.responded_at,
+            u.first_name, u.last_name
+     FROM invitations i
+     LEFT JOIN users u ON u.email = i.guest_email
+     WHERE i.event_id = :eventId
+     ORDER BY i.sent_at DESC`,
     { eventId }
   );
 };

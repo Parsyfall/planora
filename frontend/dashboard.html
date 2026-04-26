@@ -93,14 +93,24 @@
 
             <div class="dashboard-grid">
               <article class="section-card profile-card">
-                <div class="section-card__head">
+                <div class="section-card__head section-card__head--split">
                   <div>
                     <p class="eyebrow">Profil</p>
                     <h3>Datele contului</h3>
                   </div>
+                  <button class="ghost-button" id="editProfileBtn" type="button">Editează</button>
                 </div>
 
-                <div class="detail-grid">
+                <!-- View mode -->
+                <div class="detail-grid" id="profileViewMode">
+                  <div class="detail-item">
+                    <span>Prenume</span>
+                    <strong id="fieldFirstName">—</strong>
+                  </div>
+                  <div class="detail-item">
+                    <span>Nume</span>
+                    <strong id="fieldLastName">—</strong>
+                  </div>
                   <div class="detail-item">
                     <span>Email</span>
                     <strong id="fieldEmail">—</strong>
@@ -118,6 +128,29 @@
                     <strong id="fieldSince">—</strong>
                   </div>
                 </div>
+
+                <!-- Edit mode -->
+                <form class="form-stack hidden" id="profileEditForm">
+                  <div class="form-row">
+                    <label class="field">
+                      <span class="field__label">Prenume</span>
+                      <input class="field__input" id="editFirstName" name="first_name" type="text" />
+                    </label>
+                    <label class="field">
+                      <span class="field__label">Nume</span>
+                      <input class="field__input" id="editLastName" name="last_name" type="text" />
+                    </label>
+                  </div>
+                  <label class="field">
+                    <span class="field__label">Telefon</span>
+                    <input class="field__input" id="editPhone" name="phone" type="tel" />
+                  </label>
+                  <div class="profile-edit-actions">
+                    <button class="primary-button" type="submit">Salvează</button>
+                    <button class="ghost-button" id="cancelEditBtn" type="button">Anulează</button>
+                  </div>
+                  <p class="status status--neutral" id="editProfileStatus"></p>
+                </form>
               </article>
 
               <article class="section-card stats-card">

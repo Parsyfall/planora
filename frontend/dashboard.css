@@ -161,6 +161,16 @@
 .invite-form { margin-top: 18px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,0.08); }
 .upgrade-card { max-width: 880px; }
 
+.profile-edit-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.chip--pending { background: rgba(251,191,36,0.15); color: #ffe5a8; }
+.chip--accepted { background: rgba(52,211,153,0.15); color: #6ee7b7; }
+.chip--declined { background: rgba(248,113,113,0.15); color: #fca5a5; }
+
 .modal {
   position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 18px;
   background: rgba(4, 7, 16, 0.72); backdrop-filter: blur(8px);
